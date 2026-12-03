@@ -95,12 +95,39 @@ struct EditorView: View {
             } else if activePanel == "Color" {
                 sliderRow("Saturation", value: $model.saturation, range: 0...2, valueText: String(format: "%.2f", model.saturation))
                 sliderRow("Warmth", value: $model.warmth, range: -50...50, valueText: String(format: "%.0f", model.warmth))
+            } else if activePanel == "Retouch" {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("AUTOMATIC SKIN SOFTENING").font(.system(size: 10, weight: .bold)).tracking(1.2).foregroundStyle(.white.opacity(0.55))
+                    Text("Automatically detects likely skin tones and softens them while protecting other colours as much as possible.")
+                        .font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
+                    HStack(spacing: 8) {
+                        skinPreset("Small", detail: "Subtle", value: 1)
+                        skinPreset("Medium", detail: "Balanced", value: 2)
+                        skinPreset("Heavy", detail: "Strong", value: 3)
+                    }
+                    if model.skinSoftening > 0 {
+                        Text("Applied: " + model.skinSofteningName).font(.system(size: 11, weight: .semibold)).foregroundStyle(accent)
+                        Button("Turn off skin softening") { model.setSkinSoftening(0) }.font(.system(size: 11, weight: .semibold))
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                Text(activePanel == "Layers" ? "Layer stack and masks are coming in the next build." : "Healing brush and skin retouch tools are planned next.")
+                Text("Layer stack controls are coming in a future build.")
                     .font(.system(size: 12)).foregroundStyle(.white.opacity(0.55))
                     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             }
         }.padding(16).background(Color(red: 0.10, green: 0.105, blue: 0.125))
+    }
+
+    private func skinPreset(_ title: String, detail: String, value: Int) -> some View {
+        Button { model.setSkinSoftening(value) } label: {
+            VStack(spacing: 5) {
+                Text(title).font(.system(size: 12, weight: .bold))
+                Text(detail).font(.system(size: 9)).foregroundStyle(.white.opacity(0.55))
+            }
+            .frame(maxWidth: .infinity).padding(.vertical, 12)
+            .background(model.skinSoftening == value ? accent.opacity(0.22) : Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(model.skinSoftening == value ? accent : Color.white.opacity(0.08)))
+        }.buttonStyle(.plain).disabled(!model.hasImage)
     }
 
     private func panelButton(_ title: String, icon: String) -> some View {
