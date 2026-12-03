@@ -1,26 +1,23 @@
 # StudioRetouch Mobile
 
-A native iPhone photo editor built with SwiftUI and Core Image.
+A phone-first photo editor project. The repository contains:
+- `web-preview/`: installable browser prototype that can be opened on Android and later packaged for iOS.
+- `StudioRetouchMobile/`: early native SwiftUI iOS foundation.
 
-## First MVP
-- Import a photo with Apple's privacy-friendly Photos picker
-- Live adjustments: exposure, contrast, saturation and warmth
-- Reset adjustments and save the edited result to Photos
-- Dark, compact editing workspace designed for iPhone
+## Phone-only development
+You can edit the repository from the GitHub mobile website or Android app. The browser prototype is plain HTML/CSS/JavaScript and does not need Xcode to develop.
 
-## Requirements
-- macOS with Xcode 15 or later
-- iOS 17 deployment target
-- XcodeGen
+To preview it, publish the `web-preview` folder with a static hosting service (for example Cloudflare Pages or Netlify) connected to this repository, then open the generated HTTPS URL on your Android phone. Add it to your home screen to use it like an app.
 
-## Build
-1. Install XcodeGen: `brew install xcodegen`
-2. Run `xcodegen generate` from this folder.
-3. Open `StudioRetouchMobile.xcodeproj` in Xcode.
-4. Select an iPhone simulator or connected iPhone and Run.
+## Current prototype features
+- Import a photo from device storage
+- Exposure, contrast, saturation and warmth controls
+- Before comparison
+- Export an edited JPEG
+- Phone-friendly dark interface
 
-## Roadmap
-This is the first app foundation, not a full Photoshop replacement yet. Layer compositing, masks, healing/clone tools, curves, project documents and advanced portrait retouching are planned next.
+## Important limitations
+This is an early prototype, not a full Photoshop replacement. Layer compositing, masks, healing/clone, curves, project saving and portrait retouching still need implementation. The web prototype is useful for building and testing the editing experience from Android; a distributable native iPhone app will still need an iOS build/signing service and, for installation on a physical iPhone, Apple's signing requirements.
 
-## Architecture
-SwiftUI interface, PhotosUI import, Core Image rendering, and UIKit photo-library export.
+## Native iOS source
+The SwiftUI starter remains in `StudioRetouchMobile/`. It requires an iOS build environment to compile.
