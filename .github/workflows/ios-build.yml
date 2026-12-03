@@ -43,19 +43,26 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
+            GENERATE_INFOPLIST_FILE=YES \
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      - name: Verify app bundle
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/StudioRetouch.app"
+          test -d "$APP_PATH"
+          test -f "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
+
       - name: Package unsigned app
         run: |
-          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/StudioRetouchMobile.app"
-          test -d "$APP_PATH"
-          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" build/StudioRetouchMobile-unsigned-app.zip
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/StudioRetouch.app"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" build/StudioRetouch-unsigned-app.zip
 
       - name: Upload unsigned app artifact
         uses: actions/upload-artifact@v4
         with:
           name: StudioRetouchMobile-unsigned-ios-app
-          path: build/StudioRetouchMobile-unsigned-app.zip
+          path: build/StudioRetouch-unsigned-app.zip
           if-no-files-found: error
           retention-days: 14
