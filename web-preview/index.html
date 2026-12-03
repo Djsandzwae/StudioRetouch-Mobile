@@ -23,7 +23,7 @@ const specs={exposure:[-2,2,.01],contrast:[.5,2,.01],saturation:[0,2.5,.01],warm
 const labels={exposure:'Exposure',contrast:'Contrast',saturation:'Saturation',warmth:'Warmth',hue:'Hue',blur:'Soft focus',vignette:'Vignette',grain:'Grain',sharpness:'Sharpen'};
 function snapshot(){return JSON.stringify({state,rotation,flip,texts,selectedText,strokes,imageLayers,cropRatio,brushColor,brushSize,brushMode})}
 function checkpoint(){history.push(snapshot());if(history.length>30)history.shift();future=[];buttons()}
-function restore(s){const v=JSON.parse(s);Object.assign(state,v.state);rotation=v.rotation;flip=v.flip;texts=v.texts;selectedText=v.selectedText||0;strokes=v.strokes;imageLayers=v.imageLayers||[];cropRatio=v.cropRatio;brushColor=v.brushColor||'#ff7043';brushSize=v.brushSize||5;brushMode=v.brushMode||'paint';buildControls();render()}
+function restore(s){const v=JSON.parse(s);Object.assign(state,v.state);rotation=v.rotation;flip=v.flip;texts=v.texts;selectedText=v.selectedText||0;strokes=v.strokes;imageLayers=v.imageLayers||[];imageLayers.forEach(l=>{if(!imageLayerCache.has(l.src)){const ov=new Image();ov.onload=()=>render();ov.src=l.src;imageLayerCache.set(l.src,ov)}});cropRatio=v.cropRatio;brushColor=v.brushColor||'#ff7043';brushSize=v.brushSize||5;brushMode=v.brushMode||'paint';buildControls();render()}
 function buttons(){$('undo').disabled=!history.length;$('redo').disabled=!future.length}
 function undo(){if(!history.length)return;future.push(snapshot());restore(history.pop());buttons()}
 function redo(){if(!future.length)return;history.push(snapshot());restore(future.pop());buttons()}
