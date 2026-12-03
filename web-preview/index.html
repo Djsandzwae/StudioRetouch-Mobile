@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111318"><meta name="description" content="StudioRetouch Mobile photo editor">
+<link rel="manifest" href="manifest.webmanifest">
+<title>StudioRetouch Mobile</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#191b22;--muted:#9295a1;--accent:#fa7040}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f7f9;font:15px system-ui,-apple-system,sans-serif}
+header{height:66px;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #292b34;position:sticky;top:0;background:#101116;z-index:2}
+.brand{font-weight:900;letter-spacing:1.2px;line-height:1.05}.brand small{display:block;color:var(--accent);font-size:9px;letter-spacing:2px}
+.spacer{flex:1}button,.pick{border:0;border-radius:12px;background:#292c36;color:#fff;padding:11px 14px;font-weight:700;font-size:13px;cursor:pointer}.primary{background:var(--accent);color:#17100d}
+main{max-width:850px;margin:auto;padding:14px 14px 36px}.stage{height:min(48vh,440px);min-height:230px;background:#08090c;border:1px solid #2a2c35;border-radius:18px;display:grid;place-items:center;overflow:hidden}
+#preview{max-width:100%;max-height:100%;display:none;object-fit:contain}.empty{text-align:center;color:var(--muted);padding:24px}.empty b{display:block;color:white;font-size:18px;margin:8px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.section{background:var(--panel);border:1px solid #292b34;border-radius:17px;padding:15px;margin-top:12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.tab{padding:11px 4px;background:#242630;border-radius:11px;text-align:center;font-size:12px;color:#bbb}.tab.active{background:#40271f;color:#ff9a73}
+.control{margin-top:17px}.controlhead{display:flex;justify-content:space-between;color:#e9e9ee;font-size:13px;margin-bottom:7px}.controlhead output{color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}.note{color:var(--muted);font-size:11px;line-height:1.5;margin-top:12px}
+input[type=file]{display:none}
+@media(min-width:700px){main{padding-top:22px}.stage{height:460px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><small>DJ SANDZWAE</small>STUDIO RETOUCH</div><div class="spacer"></div><button id="reset">Reset</button><button id="save" class="primary">Export</button></header>
+<main>
+<div class="stage"><div class="empty" id="empty">✦<b>Your creative workspace</b>Import a photo to begin editing<br><br><label class="pick primary" for="photo">IMPORT PHOTO</label></div><img id="preview" alt="Photo preview"></div>
+<div class="toolbar"><label class="pick primary" for="photo">＋ Open photo</label><input id="photo" type="file" accept="image/*"><button id="before">Hold to compare</button></div>
+<section class="section"><div class="tabs"><div class="tab active" data-tab="light">☼ Light</div><div class="tab" data-tab="color">◐ Color</div><div class="tab" data-tab="layers">▤ Layers</div><div class="tab" data-tab="retouch">✧ Retouch</div></div>
+<div id="controls">
+<div class="control"><div class="controlhead"><label for="exposure">Exposure</label><output id="exposureVal">0.00</output></div><input id="exposure" type="range" min="-2" max="2" step=".01" value="0"></div>
+<div class="control"><div class="controlhead"><label for="contrast">Contrast</label><output id="contrastVal">1.00</output></div><input id="contrast" type="range" min=".5" max="1.8" step=".01" value="1"></div>
+</div><p class="note" id="hint">Adjustments are previewed on your device. Your original photo is not overwritten.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), img=$('preview'), file=$('photo');
+let source=null, active='light';
+const state={exposure:0,contrast:1,saturation:1,warmth:0};
+const specs={exposure:['-2','2','.01'],contrast:['.5','1.8','.01'],saturation:['0','2','.01'],warmth:['-100','100','1']};
+function setControls(){
+ const box=$('controls');box.innerHTML='';
+ const fields=active==='light'?['exposure','contrast']:active==='color'?['saturation','warmth']:[];
+ if(!fields.length){$('hint').textContent=active==='layers'?'Layer stack, masks and blend modes are planned for a future build.':'Healing brush and natural skin-retouch tools are planned for a future build.';return}
+ $('hint').textContent='Adjustments are previewed on your device. Your original photo is not overwritten.';
+ fields.forEach(k=>{const labels={exposure:'Exposure',contrast:'Contrast',saturation:'Saturation',warmth:'Warmth'};
+ const d=document.createElement('div');d.className='control';d.innerHTML='<div class="controlhead"><label>'+labels[k]+'</label><output id="'+k+'Val"></output></div><input id="'+k+'" type="range" min="'+specs[k][0]+'" max="'+specs[k][1]+'" step="'+specs[k][2]+'" value="'+state[k]+'">';
+ box.append(d);const s=$(k);s.addEventListener('input',()=>{state[k]=Number(s.value);update()});});
+ update();
+}
+function update(){
+ ['exposure','contrast','saturation','warmth'].forEach(k=>{const v=$(k+'Val');if(v)v.textContent=k==='exposure'?state[k].toFixed(2):k==='warmth'?Math.round(state[k]):state[k].toFixed(2)});
+ if(source)drawPreview();
+}
+function drawPreview(){
+ const b=state.exposure, c=state.contrast, s=state.saturation;
+ img.style.filter='brightness('+Math.pow(2,b)+') contrast('+c+') saturate('+s+')';
+ img.style.mixBlendMode='normal';
+}
+file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{source=im;img.src=url;img.style.display='block';$('empty').style.display='none';update()};im.src=url});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{active=t.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));setControls()}));
+$('reset').addEventListener('click',()=>{Object.assign(state,{exposure:0,contrast:1,saturation:1,warmth:0});setControls();update()});
+$('before').addEventListener('pointerdown',()=>img.style.filter='none');['pointerup','pointerleave','pointercancel'].forEach(e=>$('before').addEventListener(e,drawPreview));
+$('save').addEventListener('click',()=>{
+ if(!source){alert('Import a photo first.');return}
+ const canvas=document.createElement('canvas'),w=source.naturalWidth,h=source.naturalHeight;canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d');ctx.filter='brightness('+Math.pow(2,state.exposure)+') contrast('+state.contrast+') saturate('+state.saturation+')';ctx.drawImage(source,0,0,w,h);ctx.filter='none';
+ if(state.warmth!==0){ctx.fillStyle=state.warmth>0?'rgba(255,145,65,'+(Math.abs(state.warmth)/100*.16)+')':'rgba(70,145,255,'+(Math.abs(state.warmth)/100*.13)+')';ctx.globalCompositeOperation='soft-light';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over'}
+ canvas.toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='StudioRetouch-Edit.jpg';a.click();URL.revokeObjectURL(a.href)},'image/jpeg',.94)
+});
+setControls();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
