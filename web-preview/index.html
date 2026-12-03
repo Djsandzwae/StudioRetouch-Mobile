@@ -17,7 +17,7 @@
 <main><div class="workspace"><div><div class="stage"><div class="empty" id="empty">✦<b>Your creative workspace</b>Import a photo to start editing<br><br><label class="pick primary" for="photo">OPEN PHOTO</label></div><canvas id="view" class="hidden"></canvas></div>
 <div class="toolbar"><label class="pick primary" for="photo">＋ Open photo</label><input id="photo" type="file" accept="image/*"><button id="compare">Hold to compare</button><button id="rotateL">↶ Rotate</button><button id="rotateR">↻ Rotate</button><button id="flip">⇋ Flip</button></div><div id="status">No image loaded</div></div>
 <section class="section"><div class="tabs"><div class="tab active" data-tab="light">☼ Light</div><div class="tab" data-tab="color">◐ Color</div><div class="tab" data-tab="effects">✧ Effects</div><div class="tab" data-tab="crop">▣ Crop</div><div class="tab" data-tab="retouch">✎ Retouch</div><div class="tab" data-tab="text">T Text</div><div class="tab" data-tab="layers">▤ Layers</div></div>
-<div id="controls"></div><p class="note" id="hint">Edits run locally on your device. Your original photo stays unchanged until you export.</p></section></div></div></main>
+<div id="controls"></div><p class="note" id="hint">Edits run locally on your device. Your original photo stays unchanged until you export.</p></section></div></div></div></main>
 <script>
 const $=id=>document.getElementById(id), canvas=$('view'),ctx=canvas.getContext('2d'),file=$('photo');
 let imageLayers=[],active='light',rotation=0,flip=false, texts=[],selectedText=0,strokes=[],history=[],future=[],cropRatio='free',brushColor='#ff7043',brushSize=5,brushMode='paint';
